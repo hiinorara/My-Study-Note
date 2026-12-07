@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eaf2e8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="My Study Note">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>My Study Note</title>
+<style>
+:root{--bg:#f3f7f1;--paper:#fff;--green:#64866a;--deep:#35583d;--pale:#e6efe3;--line:#dce7d9;--muted:#788a79;--danger:#b65e58;--shadow:0 8px 28px rgba(58,85,60,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#34463a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:13px;padding:12px 16px;font-weight:650}
+.app{max-width:850px;margin:auto;padding:24px 16px 50px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.brand{display:flex;align-items:center;gap:10px}.leaf{width:42px;height:42px;border-radius:14px;background:#dcebd9;display:grid;place-items:center;font-size:22px}.brand h1{font-size:22px;margin:0;color:var(--deep)}.brand p{margin:3px 0 0;color:var(--muted);font-size:11px;letter-spacing:1.4px}.top-actions{display:flex;gap:8px;flex-wrap:wrap}.soft{background:#e6eee3;color:var(--deep)}.primary{background:var(--green);color:white}.danger{background:#f8e9e7;color:var(--danger)}.tabs{display:flex;gap:8px;overflow:auto;padding-bottom:8px;margin-bottom:16px}.tab{background:#e8eee5;color:#637667;white-space:nowrap}.tab.active{background:var(--deep);color:white}.panel{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--shadow);margin-bottom:16px}.section-title{font-size:17px;color:var(--deep);margin:0 0 14px}.muted{color:var(--muted);font-size:13px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.stat{background:#f5f8f3;border-radius:16px;padding:14px}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;color:var(--deep);font-size:25px;margin-top:4px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.toolbar select,.toolbar input,.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:12px;background:#fbfdf9;padding:12px;color:#34463a;outline-color:var(--green)}.toolbar select{width:auto;min-width:130px}.toolbar input{flex:1;min-width:130px}.flashcard{background:linear-gradient(145deg,#f4f8f1,#e8f1e5);border:1px solid #dce8d8;border-radius:20px;padding:28px 18px;text-align:center;min-height:190px;display:flex;flex-direction:column;justify-content:center;gap:14px}.eyebrow{font-size:12px;color:var(--muted)}.question{font-size:clamp(24px,5vw,34px);font-weight:750;color:var(--deep);overflow-wrap:anywhere}.answer{font-size:21px;font-weight:700;color:#476d4d;white-space:pre-wrap;overflow-wrap:anywhere}.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:13px;color:#627665;font-weight:650}.field textarea{min-height:82px;resize:vertical}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.actions button{flex:1}.correct{background:#dceedd;color:#386a40}.wrong{background:#f8e7e4;color:#a34f49}.hidden{display:none!important}.list{display:grid;gap:9px}.item{border:1px solid var(--line);border-radius:14px;padding:13px;display:flex;justify-content:space-between;gap:12px;align-items:center}.item-main{min-width:0}.item-q{font-weight:700;color:var(--deep);overflow-wrap:anywhere}.item-sub{font-size:12px;color:var(--muted);margin-top:4px}.item-actions{display:flex;gap:6px;flex-shrink:0}.tiny{padding:8px 10px;font-size:12px}.empty{text-align:center;color:var(--muted);padding:24px 10px}.note{background:#f4f8f2;border-radius:13px;padding:12px;color:#718272;font-size:12px;line-height:1.6;margin-top:12px}
+@media(max-width:560px){.app{padding:18px 12px 36px}.top{align-items:flex-start}.top-actions{max-width:130px}.top-actions button{font-size:12px;padding:9px}.panel{padding:16px}.stats{gap:7px}.stat{padding:11px}.stat strong{font-size:22px}.item{align-items:flex-start}.item-actions{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+ <div class="brand"><div class="leaf">🌿</div><div><h1>My Study Note</h1><p>MY PERSONAL STUDY BOOK</p></div></div>
+ <div class="top-actions"><button class="soft" id="backupBtn">バックアップ</button><button class="soft" id="restoreBtn">復元</button><input id="restoreFile" type="file" accept="application/json,.json" class="hidden"></div>
+</header>
+<nav class="tabs" aria-label="メニュー">
+ <button class="tab active" data-tab="study">単語帳</button><button class="tab" data-tab="add">問題を追加</button><button class="tab" data-tab="manage">問題一覧</button><button class="tab" data-tab="stats">暗記情報</button>
+</nav>
+<section id="study" class="view">
+ <div class="stats">
+  <div class="stat"><small>登録した問題</small><strong id="totalCount">0</strong></div>
+  <div class="stat"><small>正解した回数</small><strong id="correctCount">0</strong></div>
+  <div class="stat"><small>間違えた回数</small><strong id="wrongCount">0</strong></div>
+ </div>
+ <div class="panel">
+  <div class="toolbar"><select id="studyCategory"><option value="すべて">すべてのカテゴリー</option><option>漢字</option><option>英単語</option><option>社会</option></select><button class="soft" id="shuffleBtn">順番をシャッフル</button></div>
+  <div id="studyEmpty" class="empty">まだ問題がありません。<br>「問題を追加」から最初の1問を登録してみよう。</div>
+  <div id="studyArea" class="hidden">
+   <div class="eyebrow" id="cardMeta"></div>
+   <div class="flashcard"><div class="eyebrow">この問題の答えを考えて入力しよう</div><div class="question" id="cardQuestion"></div></div>
+   <div class="field"><label for="userAnswer">あなたの回答</label><input id="userAnswer" placeholder="回答を入力してね" autocomplete="off"></div>
+   <button class="primary" id="checkBtn" style="width:100%">回答して答えを見る</button>
+   <div id="answerArea" class="hidden">
+    <div class="panel" style="background:#f7faf5;box-shadow:none;margin:14px 0 0"><div class="eyebrow">登録された答え</div><div class="answer" id="cardAnswer"></div><div class="muted" style="margin-top:9px">自分の回答と比べて、判定してね。</div></div>
+    <div class="actions"><button class="correct" id="markCorrect">正解！</button><button class="wrong" id="markWrong">不正解</button></div>
+   </div>
+   <div class="muted" id="cardWrong" style="text-align:center;margin-top:13px"></div>
+   <div class="actions"><button class="soft" id="prevBtn">前の問題</button><button class="soft" id="nextBtn">次の問題</button></div>
+  </div>
+ </div>
+</section>
+<section id="add" class="view hidden">
+ <div class="panel"><h2 class="section-title" id="formTitle">新しい問題を登録</h2>
+  <form id="questionForm">
+   <div class="field"><label for="category">カテゴリー</label><select id="category"><option>漢字</option><option>英単語</option><option>社会</option></select></div>
+   <div class="field"><label for="question">問題・表面</label><textarea id="question" required placeholder="例：apple の意味は？"></textarea></div>
+   <div class="field"><label for="answer">答え・裏面</label><textarea id="answer" required placeholder="例：りんご"></textarea></div>
+   <div class="actions"><button class="primary" type="submit" id="saveQuestion">登録する</button><button class="soft hidden" type="button" id="cancelEdit">編集をやめる</button></div>
+  </form>
+ </div>
+</section>
+<section id="manage" class="view hidden">
+ <div class="panel"><h2 class="section-title">登録した問題</h2><div class="toolbar"><select id="manageCategory"><option value="すべて">すべてのカテゴリー</option><option>漢字</option><option>英単語</option><option>社会</option></select><input id="searchInput" placeholder="問題を検索"></div><div id="questionList" class="list"></div></div>
+</section>
+<section id="stats" class="view hidden">
+ <div class="panel"><h2 class="section-title">暗記情報</h2><div class="stats"><div class="stat"><small>登録した問題</small><strong id="statTotal">0</strong></div><div class="stat"><small>正解した回数</small><strong id="statCorrect">0</strong></div><div class="stat"><small>間違えた回数</small><strong id="statWrong">0</strong></div></div><h3 class="section-title" style="font-size:15px;margin-top:22px">問題ごとの間違い回数</h3><div id="mistakeList" class="list"></div><div class="note">正解・不正解の判定は自分で行うよ。「不正解」を押すと、その問題の間違い回数が1回増えるよ。データはこのブラウザに自動保存されます。</div></div>
+</section>
+<footer class="muted" style="text-align:center;padding:8px">小さな積み重ねを、ひとつずつ。 🌱</footer>
+</div>
+<script>
+const KEY='myStudyNote.v1';
+let cards=load(), current=0, shown=false, editing=null;
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+function save(){localStorage.setItem(KEY,JSON.stringify(cards));renderAll()}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function tab(name){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hidden',v.id!==name));if(name==='manage')renderList();if(name==='stats')renderStats()}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
+function filtered(){const cat=document.getElementById('studyCategory').value;return cards.filter(c=>cat==='すべて'||c.category===cat)}
+function renderStudy(){const arr=filtered();document.getElementById('studyEmpty').classList.toggle('hidden',arr.length>0);document.getElementById('studyArea').classList.toggle('hidden',arr.length===0);if(!arr.length)return;current=Math.max(0,Math.min(current,arr.length-1));const c=arr[current];document.getElementById('cardMeta').textContent=`${c.category} ・ ${current+1} / ${arr.length}`;document.getElementById('cardQuestion').textContent=c.question;document.getElementById('cardAnswer').textContent=c.answer;document.getElementById('cardWrong').textContent=`この問題の間違い回数：${c.wrong||0}回`;document.getElementById('userAnswer').value='';document.getElementById('answerArea').classList.add('hidden');document.getElementById('checkBtn').classList.remove('hidden');shown=false}
+function move(n){const len=filtered().length;if(!len)return;current=(current+n+len)%len;renderStudy()}
+document.getElementById('studyCategory').addEventListener('change',()=>{current=0;renderStudy()});document.getElementById('prevBtn').onclick=()=>move(-1);document.getElementById('nextBtn').onclick=()=>move(1);
+document.getElementById('shuffleBtn').onclick=()=>{const cat=document.getElementById('studyCategory').value;const group=cards.filter(c=>cat==='すべて'||c.category===cat);for(let i=group.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[group[i],group[j]]=[group[j],group[i]]}const ids=group.map(c=>c.id);cards.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id));current=0;renderStudy()};
+document.getElementById('checkBtn').onclick=()=>{if(!document.getElementById('userAnswer').value.trim()){alert('回答を入力してね。');return}shown=true;document.getElementById('answerArea').classList.remove('hidden');document.getElementById('checkBtn').classList.add('hidden')};
+function rate(ok){const c=filtered()[current];if(!c)return;if(ok)c.correct=(c.correct||0)+1;else c.wrong=(c.wrong||0)+1;save();move(1)}
+document.getElementById('markCorrect').onclick=()=>rate(true);document.getElementById('markWrong').onclick=()=>rate(false);
+document.getElementById('questionForm').onsubmit=e=>{e.preventDefault();const data={category:document.getElementById('category').value,question:document.getElementById('question').value.trim(),answer:document.getElementById('answer').value.trim()};if(editing){const c=cards.find(x=>x.id===editing);Object.assign(c,data)}else cards.push({id:id(),...data,wrong:0,correct:0});editing=null;e.target.reset();document.getElementById('formTitle').textContent='新しい問題を登録';document.getElementById('saveQuestion').textContent='登録する';document.getElementById('cancelEdit').classList.add('hidden');save();tab('study');alert('保存したよ！')};
+document.getElementById('cancelEdit').onclick=()=>{editing=null;document.getElementById('questionForm').reset();document.getElementById('formTitle').textContent='新しい問題を登録';document.getElementById('saveQuestion').textContent='登録する';document.getElementById('cancelEdit').classList.add('hidden')};
+function editCard(key){const c=cards.find(x=>x.id===key);if(!c)return;editing=key;document.getElementById('category').value=c.category;document.getElementById('question').value=c.question;document.getElementById('answer').value=c.answer;document.getElementById('formTitle').textContent='問題を編集';document.getElementById('saveQuestion').textContent='変更を保存';document.getElementById('cancelEdit').classList.remove('hidden');tab('add')}
+function deleteCard(key){if(!confirm('この問題を削除する？'))return;cards=cards.filter(c=>c.id!==key);save()}
+function renderList(){const cat=document.getElementById('manageCategory').value,q=document.getElementById('searchInput').value.toLowerCase();const arr=cards.filter(c=>(cat==='すべて'||c.category===cat)&&(c.question+' '+c.answer).toLowerCase().includes(q));const el=document.getElementById('questionList');el.innerHTML=arr.length?arr.map(c=>`<div class="item"><div class="item-main"><div class="item-q">${escapeHtml(c.question)}</div><div class="item-sub">${escapeHtml(c.category)} ・ 間違い ${c.wrong||0}回 ・ 正解 ${c.correct||0}回</div></div><div class="item-actions"><button class="soft tiny" data-edit="${c.id}">編集</button><button class="danger tiny" data-delete="${c.id}">削除</button></div></div>`).join(''):'<div class="empty">該当する問題はありません。</div>';el.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editCard(b.dataset.edit));el.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>deleteCard(b.dataset.delete))}
+document.getElementById('manageCategory').onchange=renderList;document.getElementById('searchInput').oninput=renderList;
+function renderStats(){const wrong=cards.reduce((s,c)=>s+(c.wrong||0),0),correct=cards.reduce((s,c)=>s+(c.correct||0),0);document.getElementById('statTotal').textContent=cards.length;document.getElementById('statWrong').textContent=wrong;document.getElementById('statCorrect').textContent=correct;const arr=[...cards].sort((a,b)=>(b.wrong||0)-(a.wrong||0));document.getElementById('mistakeList').innerHTML=arr.length?arr.map(c=>`<div class="item"><div class="item-main"><div class="item-q">${escapeHtml(c.question)}</div><div class="item-sub">${escapeHtml(c.category)}</div></div><strong style="color:${(c.wrong||0)>0?'#a65a50':'#5f8064'};white-space:nowrap">${c.wrong||0}回</strong></div>`).join(''):'<div class="empty">まだ問題がありません。</div>'}
+function renderAll(){const wrong=cards.reduce((s,c)=>s+(c.wrong||0),0),correct=cards.reduce((s,c)=>s+(c.correct||0),0);['totalCount','statTotal'].forEach(x=>{const e=document.getElementById(x);if(e)e.textContent=cards.length});['wrongCount','statWrong'].forEach(x=>{const e=document.getElementById(x);if(e)e.textContent=wrong});['correctCount','statCorrect'].forEach(x=>{const e=document.getElementById(x);if(e)e.textContent=correct});renderStudy();renderList();renderStats()}
+document.getElementById('backupBtn').onclick=()=>{const blob=new Blob([JSON.stringify({app:'My Study Note',version:1,exportedAt:new Date().toISOString(),cards},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-study-note-backup.json';a.click();URL.revokeObjectURL(a.href)};
+document.getElementById('restoreBtn').onclick=()=>document.getElementById('restoreFile').click();
+document.getElementById('restoreFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());const incoming=Array.isArray(data)?data:data.cards;if(!Array.isArray(incoming)||!incoming.every(c=>c&&typeof c.question==='string'&&typeof c.answer==='string'&&['漢字','英単語','社会'].includes(c.category)))throw Error();if(!confirm('現在の問題データをバックアップの内容に置き換えるよ。続ける？'))return;cards=incoming.map(c=>({...c,id:c.id||id(),wrong:Number(c.wrong)||0,correct:Number(c.correct)||0}));current=0;save();alert('復元できたよ！')}catch(err){alert('このバックアップファイルは読み込めませんでした。')}finally{e.target.value=''}};
+renderAll();
+</script>
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+</script>
+</body></html>
